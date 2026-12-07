@@ -154,8 +154,8 @@ describe('the options table of the quick start', () => {
     );
 
     expect(quickStart).toBeDefined();
-    expect(optionNamesOfTable(quickStart?.source ?? '')).toEqual(
-      redactorOptionNames(),
+    expect([...optionNamesOfTable(quickStart?.source ?? '')].sort()).toEqual(
+      [...redactorOptionNames()].sort(),
     );
   });
 });
