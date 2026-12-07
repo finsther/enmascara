@@ -169,11 +169,13 @@ test.describe('documentation menu', () => {
     await visit(page, QUICK_START);
     const toggle = page.getByRole('button', { name: /menú/i });
 
+    const menu = page.locator('#starlight__sidebar');
+
     await toggle.click();
-    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await expect(menu).toBeVisible();
     await page.keyboard.press('Escape');
 
-    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(menu).toBeHidden();
     await expect(toggle).toBeFocused();
   });
 });
@@ -216,19 +218,22 @@ test.describe('documentation page', () => {
     const tabs = page.getByRole('tablist').first();
 
     await expect(tabs.getByRole('tab')).toHaveText(['npm', 'pnpm', 'yarn']);
-    await tabs.getByRole('tab', { name: 'npm' }).focus();
+    await tabs.getByRole('tab', { name: 'npm', exact: true }).focus();
     await page.keyboard.press('ArrowRight');
 
-    await expect(tabs.getByRole('tab', { name: 'pnpm' })).toBeFocused();
-    await expect(tabs.getByRole('tab', { name: 'pnpm' })).toHaveAttribute(
-      'aria-selected',
-      'true',
-    );
+    await expect(
+      tabs.getByRole('tab', { name: 'pnpm', exact: true }),
+    ).toBeFocused();
+    await expect(
+      tabs.getByRole('tab', { name: 'pnpm', exact: true }),
+    ).toHaveAttribute('aria-selected', 'true');
     await expect(
       page.getByRole('tabpanel').filter({ visible: true }).first(),
     ).toContainText('pnpm add enmascara');
     await page.keyboard.press('End');
-    await expect(tabs.getByRole('tab', { name: 'yarn' })).toBeFocused();
+    await expect(
+      tabs.getByRole('tab', { name: 'yarn', exact: true }),
+    ).toBeFocused();
     expect(await storedKeys(page)).toEqual([]);
   });
 
