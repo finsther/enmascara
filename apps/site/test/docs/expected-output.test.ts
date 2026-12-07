@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  remarkExpectedOutput,
+  expectedOutputPlugin,
   splitExpectedOutput,
 } from '../../src/docs/expected-output.ts';
 
@@ -44,63 +44,89 @@ describe('splitExpectedOutput', () => {
   });
 });
 
-describe('remarkExpectedOutput', () => {
-  it('puts the output of a ts block after it, also inside components', () => {
-    const tree = {
-      type: 'root',
-      children: [
-        { type: 'code', lang: 'ts', value: "f(); // → 'y'" },
-        {
-          type: 'mdxJsxFlowElement',
-          children: [{ type: 'code', lang: 'ts', value: 'g(); // → 2' }],
-        },
-        { type: 'code', lang: 'sh', value: 'echo 1 // → 1' },
-      ],
-    };
+class FakeLine {
+  text: string;
 
-    remarkExpectedOutput()(tree);
+  constructor(text: string) {
+    this.text = text;
+  }
 
-    expect(tree).toEqual({
-      type: 'root',
-      children: [
-        { type: 'code', lang: 'ts', value: 'f();' },
-        {
-          type: 'paragraph',
-          data: { hProperties: { className: [OUTPUT_CLASS] } },
-          children: [
-            { type: 'text', value: '→ ' },
-            { type: 'inlineCode', value: "'y'" },
-          ],
-        },
-        {
-          type: 'mdxJsxFlowElement',
-          children: [
-            { type: 'code', lang: 'ts', value: 'g();' },
-            {
-              type: 'paragraph',
-              data: { hProperties: { className: [OUTPUT_CLASS] } },
-              children: [
-                { type: 'text', value: '→ ' },
-                { type: 'inlineCode', value: '2' },
-              ],
-            },
-          ],
-        },
-        { type: 'code', lang: 'sh', value: 'echo 1 // → 1' },
-      ],
-    });
+  editText(
+    start: number | undefined,
+    end: number | undefined,
+    newText: string,
+  ) {
+    this.text =
+      this.text.slice(0, start ?? 0) +
+      newText +
+      this.text.slice(end ?? this.text.length);
+    return this.text;
+  }
+}
+
+function fakeBlock(language: string, code: string) {
+  const lines = code.split('\n').map((text) => new FakeLine(text));
+  return {
+    language,
+    get code() {
+      return lines.map((line) => line.text).join('\n');
+    },
+    getLines: () => lines,
+  };
+}
+
+function renderedBlock(
+  plugin: ReturnType<typeof expectedOutputPlugin>,
+  codeBlock: ReturnType<typeof fakeBlock>,
+) {
+  const blockAst = {
+    type: 'element',
+    tagName: 'figure',
+    properties: {},
+    children: [] as unknown[],
+  };
+  plugin.hooks.preprocessCode({ codeBlock });
+  plugin.hooks.postprocessRenderedBlock({
+    codeBlock,
+    renderData: { blockAst },
+  });
+  return blockAst;
+}
+
+describe('expectedOutputPlugin', () => {
+  it('removes the comment from the code and renders the output after it', () => {
+    const plugin = expectedOutputPlugin();
+    const codeBlock = fakeBlock('ts', "const a = f();\nf(); // → 'y'");
+
+    const blockAst = renderedBlock(plugin, codeBlock);
+
+    expect(codeBlock.code).toBe('const a = f();\nf();');
+    expect(blockAst.children).toEqual([
+      {
+        type: 'element',
+        tagName: 'p',
+        properties: { className: [OUTPUT_CLASS] },
+        children: [
+          { type: 'text', value: '→ ' },
+          {
+            type: 'element',
+            tagName: 'code',
+            properties: {},
+            children: [{ type: 'text', value: "'y'" }],
+          },
+        ],
+      },
+    ]);
   });
 
-  it('leaves blocks without a single final expectation alone', () => {
-    const tree = {
-      type: 'root',
-      children: [
-        { type: 'code', lang: 'ts', value: 'a(); // → 1\nb(); // → 2' },
-      ],
-    };
+  it('leaves other languages and blocks without a single final expectation alone', () => {
+    const plugin = expectedOutputPlugin();
+    const shell = fakeBlock('sh', 'echo 1 // → 1');
+    const several = fakeBlock('ts', 'a(); // → 1\nb(); // → 2');
 
-    remarkExpectedOutput()(tree);
-
-    expect(tree.children).toHaveLength(1);
+    expect(renderedBlock(plugin, shell).children).toEqual([]);
+    expect(renderedBlock(plugin, several).children).toEqual([]);
+    expect(shell.code).toBe('echo 1 // → 1');
+    expect(several.code).toBe('a(); // → 1\nb(); // → 2');
   });
 });
