@@ -18,6 +18,13 @@ describe('splitExpectedOutput', () => {
     });
   });
 
+  it('finds the expectation on the last of several lines', () => {
+    expect(splitExpectedOutput('a();\nb();\nc(); // → 1')).toEqual({
+      code: 'a();\nb();\nc();',
+      output: '1',
+    });
+  });
+
   it('keeps the code as it is when there is no expectation', () => {
     expect(splitExpectedOutput('const a = 1;')).toEqual({
       code: 'const a = 1;',
@@ -96,11 +103,14 @@ function renderedBlock(
 describe('expectedOutputPlugin', () => {
   it('removes the comment from the code and renders the output after it', () => {
     const plugin = expectedOutputPlugin();
-    const codeBlock = fakeBlock('ts', "const a = f();\nf(); // → 'y'");
+    const codeBlock = fakeBlock(
+      'ts',
+      "const a = f();\nconst b = a;\nf(); // → 'y'",
+    );
 
     const blockAst = renderedBlock(plugin, codeBlock);
 
-    expect(codeBlock.code).toBe('const a = f();\nf();');
+    expect(codeBlock.code).toBe('const a = f();\nconst b = a;\nf();');
     expect(blockAst.children).toEqual([
       {
         type: 'element',
