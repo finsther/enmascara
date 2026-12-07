@@ -3,6 +3,7 @@ import { defineConfig } from 'astro/config';
 import { contentSecurityPolicy } from './csp/content-security-policy.ts';
 import { readInlineSourceHashes } from './csp/inline-sources.ts';
 import hashList from './csp-hashes.json' with { type: 'json' };
+import { starlightSidebar } from './src/docs/sidebar.ts';
 
 export default defineConfig({
   output: 'static',
@@ -18,6 +19,10 @@ export default defineConfig({
       ],
       defaultLocale: 'root',
       locales: { root: { label: 'Español', lang: 'es' } },
+      sidebar: starlightSidebar().map(({ label, items }) => ({
+        label,
+        items: items.map((item) => ({ ...item })),
+      })),
     }),
   ],
 });

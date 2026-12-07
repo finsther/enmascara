@@ -1,0 +1,107 @@
+---
+title: Inicio rápido
+description: En unos minutos tendrás tus logs de Node.js enmascarando CLABE, CURP, RFC y tarjetas.
+---
+
+import {
+  Aside,
+  CardGrid,
+  LinkCard,
+  TabItem,
+  Tabs,
+} from '@astrojs/starlight/components';
+
+En unos minutos tendrás tus logs de Node.js enmascarando CLABE, CURP, RFC y tarjetas. Necesitas [versión mínima de Node.js] o superior.
+
+<div class="steps">
+
+## Instala el paquete
+
+<Tabs>
+  <TabItem label="npm">
+    ```sh
+    npm install enmascara
+    ```
+  </TabItem>
+  <TabItem label="pnpm">
+    ```sh
+    pnpm add enmascara
+    ```
+  </TabItem>
+  <TabItem label="yarn">
+    ```sh
+    yarn add enmascara
+    ```
+  </TabItem>
+</Tabs>
+
+El paquete no instala ninguna dependencia adicional.
+
+## Crea un redactor
+
+Crea el redactor una sola vez al iniciar tu aplicación y reutilízalo. Toda la configuración se valida en este momento, así que un error aparece al arrancar y no en el primer log.
+
+```ts title="redactor.ts"
+import { createRedactor } from 'enmascara';
+
+export const redact = createRedactor({
+  detect: ['clabe', 'curp', 'rfc', 'card'],
+  strategy: { default: 'redact', clabe: 'partial', curp: 'hmac' },
+  hmacKey: process.env.ENMASCARA_HMAC_KEY,
+});
+```
+
+<Aside type="caution" title="La llave HMAC debe tener al menos 32 bytes">
+  Una CURP tiene estructura predecible; con una llave corta, el incógnito se puede revertir probando combinaciones. Genera una con `openssl rand -hex 32` y guárdala como secreto, nunca en el código.
+</Aside>
+
+## Enmascara texto
+
+```ts
+redact.text('SPEI a 002180032240946700 de GODE561231HDFRRN00'); // → 'SPEI a **************6700 de [CURP:c14e61]'
+```
+
+La etiqueta de incógnito depende de tu llave: con otra llave verás otra etiqueta.
+
+## Enmascara objetos
+
+`redact.object()` recorre el objeto completo y devuelve una copia enmascarada. El original no se modifica, así que tu lógica de negocio sigue trabajando con los datos reales.
+
+```ts
+const safePayload = redact.object(transferRequest);
+logger.info(safePayload, 'transfer.created');
+```
+
+</div>
+
+## Opciones de `createRedactor`
+
+| Opción | Tipo | Descripción |
+| --- | --- | --- |
+| `detect` | `IdentifierType[]` | Tipos a detectar: `'clabe'`, `'curp'`, `'rfc'` y `'card'`. Por omisión, todos. |
+| `strategy` | `StrategyName` o `{ default, clabe, curp, rfc, card }` | Estrategia para todo o por tipo: `'redact'`, `'partial'` o `'hmac'`. Por omisión, `'redact'`. |
+| `hmacKey` | `string` o `Uint8Array` | Obligatoria si algún tipo usa `'hmac'`. Al menos 32 bytes. |
+| `maxInputLength` | `number` | Caracteres que se revisan por texto; el resto se reemplaza por `[REDACTED]`. Por omisión, 1,000,000. |
+| `maxDepth` | `number` | Niveles de anidación que copia `redact.object()`; lo más profundo pasa a `[MaxDepth]`. Por omisión, 32. |
+
+Una configuración inválida lanza `InvalidConfigurationError` al crear el redactor. El mensaje nunca repite la llave ni los valores recibidos.
+
+## Siguientes pasos
+
+<CardGrid>
+  <LinkCard
+    title="Integra con pino"
+    description="Cada línea de log sale enmascarada sin tocar tu código."
+    href="/docs/integraciones/pino/"
+  />
+  <LinkCard
+    title="Elige una estrategia"
+    description="Cuándo usar máscara completa, media máscara o incógnito."
+    href="/docs/estrategias/media-mascara/"
+  />
+  <LinkCard
+    title="Modelo de amenazas"
+    description="De qué te protege Enmascara y cómo lo prueba."
+    href="/docs/seguridad/modelo-de-amenazas/"
+  />
+</CardGrid>
