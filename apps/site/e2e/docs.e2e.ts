@@ -78,8 +78,13 @@ test.describe('documentation header', () => {
   }) => {
     await visit(page, QUICK_START);
 
-    await expect(header(page)).toContainText(`v${CORE_VERSION}`);
-    if (!isMobile(page)) {
+    if (isMobile(page)) {
+      await expect(
+        header(page).getByText('docs', { exact: true }),
+      ).toBeVisible();
+      await expect(header(page).getByText(`v${CORE_VERSION}`)).toBeHidden();
+    } else {
+      await expect(header(page)).toContainText(`docs · v${CORE_VERSION}`);
       await expect(
         header(page).getByRole('link', { name: 'El ring' }),
       ).toHaveAttribute('href', '/ring');
