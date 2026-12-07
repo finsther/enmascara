@@ -94,3 +94,7 @@ header.header :is(a, button):focus-visible {
   align-items: center;
   font-family: var(--font-code);
 }
+
+.content-panel + .content-panel {
+  border-top: 0;
+}

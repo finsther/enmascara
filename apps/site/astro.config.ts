@@ -29,7 +29,11 @@ export default defineConfig({
       ],
       defaultLocale: 'root',
       locales: { root: { label: 'Español', lang: 'es' } },
-      expressiveCode: { plugins: [expectedOutputPlugin()] },
+      expressiveCode: {
+        themes: ['night-owl'],
+        plugins: [expectedOutputPlugin()],
+        defaultProps: { overridesByLang: { 'sh,bash': { frame: 'none' } } },
+      },
       editLink: {
         baseUrl: 'https://github.com/finsther/enmascara/edit/main/apps/site/',
       },
