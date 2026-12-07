@@ -131,3 +131,32 @@ export function slugOfHref(href: string): string {
     .filter((segment) => segment !== '')
     .join('/');
 }
+
+/** A previous or next link, as Starlight gives it. */
+export interface PaginationLink {
+  readonly href: string;
+  readonly label: string;
+}
+
+/**
+ * Names a previous or next link: the page alone inside the same group, and
+ * the group before the page when the link leaves it.
+ *
+ * @param currentSlug - Slug of the page that shows the link.
+ * @param link - The link to name.
+ * @returns The text of the link.
+ * @example
+ * ```ts
+ * paginationLabel('docs/inicio-rapido', { href: '/docs/identificadores/clabe/', label: 'CLABE' });
+ * // 'Identificadores: CLABE'
+ * ```
+ */
+export function paginationLabel(
+  currentSlug: string,
+  link: PaginationLink,
+): string {
+  const linkGroup = groupLabelOf(slugOfHref(link.href));
+  return linkGroup === groupLabelOf(currentSlug)
+    ? link.label
+    : `${linkGroup}: ${link.label}`;
+}
