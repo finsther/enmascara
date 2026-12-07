@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import {
   DOCS_GROUPS,
   groupLabelOf,
+  paginationLabel,
   slugOfHref,
   starlightSidebar,
 } from '../../src/docs/sidebar.ts';
@@ -112,5 +113,25 @@ describe('slugOfHref', () => {
       'docs/identificadores/clabe',
     );
     expect(slugOfHref('/docs/')).toBe('docs');
+  });
+});
+
+describe('paginationLabel', () => {
+  it('names only the page when the link stays in the same group', () => {
+    expect(
+      paginationLabel('docs/inicio-rapido', {
+        href: '/docs/instalacion/',
+        label: 'Instalación',
+      }),
+    ).toBe('Instalación');
+  });
+
+  it('adds the group when the link goes to another group', () => {
+    expect(
+      paginationLabel('docs/inicio-rapido', {
+        href: '/docs/identificadores/clabe/',
+        label: 'CLABE',
+      }),
+    ).toBe('Identificadores: CLABE');
   });
 });
