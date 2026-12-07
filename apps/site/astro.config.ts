@@ -6,8 +6,17 @@ import hashList from './csp-hashes.json' with { type: 'json' };
 import { expectedOutputPlugin } from './src/docs/expected-output.ts';
 import { starlightSidebar } from './src/docs/sidebar.ts';
 
+const STARLIGHT_OVERRIDES = [
+  ['Header', './src/components/docs/DocsHeader.astro'],
+  ['ThemeSelect', './src/components/docs/ThemeToggle.astro'],
+  ['Sidebar', './src/components/docs/DocsSidebar.astro'],
+  ['PageTitle', './src/components/docs/DocsPageTitle.astro'],
+  ['Pagination', './src/components/docs/DocsPagination.astro'],
+] as const;
+
 export default defineConfig({
   output: 'static',
+  build: { inlineStylesheets: 'never' },
   markdown: { syntaxHighlight: false },
   security: { csp: contentSecurityPolicy(readInlineSourceHashes(hashList)) },
   integrations: [
@@ -21,6 +30,10 @@ export default defineConfig({
       defaultLocale: 'root',
       locales: { root: { label: 'Español', lang: 'es' } },
       expressiveCode: { plugins: [expectedOutputPlugin()] },
+      editLink: {
+        baseUrl: 'https://github.com/finsther/enmascara/edit/main/apps/site/',
+      },
+      components: Object.fromEntries(STARLIGHT_OVERRIDES),
       sidebar: starlightSidebar().map(({ label, items }) => ({
         label,
         items: items.map((item) => ({ ...item })),

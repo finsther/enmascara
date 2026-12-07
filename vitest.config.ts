@@ -22,7 +22,7 @@ export default defineConfig({
         'apps/site/src/ring/**/*.ts',
         'apps/site/src/docs/**/*.ts',
       ],
-      exclude: ['apps/site/src/ring/dom/**'],
+      exclude: ['apps/site/src/ring/dom/**', 'apps/site/src/docs/dom/**'],
       reporter: ['text', 'lcov'],
       thresholds: {
         lines: MINIMUM_CORE_COVERAGE_PERCENT,

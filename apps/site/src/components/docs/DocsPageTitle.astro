@@ -1,0 +1,41 @@
+---
+import { groupLabelOf } from '../../docs/sidebar.ts';
+
+const PAGE_TITLE_ID = '_top';
+
+const { entry, id } = Astro.locals.starlightRoute;
+const group = groupLabelOf(id);
+---
+
+{
+  group !== '' && (
+    <p class="docs-trail" data-docs-trail>
+      {group} <span aria-hidden="true">/</span> {entry.data.title}
+    </p>
+  )
+}
+<h1 id={PAGE_TITLE_ID} class="docs-title">{entry.data.title}</h1>
+
+<style>
+  .docs-trail {
+    margin: var(--space-8) 0 0;
+    font-size: var(--font-size-14);
+    color: var(--sl-color-gray-3);
+  }
+
+  .docs-title {
+    margin-top: var(--space-14);
+    font-family: var(--font-display);
+    font-weight: var(--font-weight-regular);
+    font-size: var(--font-size-40);
+    line-height: var(--line-height-100);
+    text-transform: uppercase;
+    color: var(--sl-color-white);
+  }
+
+  @media (min-width: 50rem) {
+    .docs-title {
+      font-size: var(--font-size-56);
+    }
+  }
+</style>

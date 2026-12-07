@@ -1,0 +1,117 @@
+---
+import Search from '@astrojs/starlight/components/Search.astro';
+import corePackage from '../../../../../packages/core/package.json' with {
+  type: 'json',
+};
+import Logo from '../Logo.astro';
+import ThemeToggle from './ThemeToggle.astro';
+
+const REPOSITORY = 'https://github.com/finsther/enmascara';
+---
+
+<div class="docs-header">
+  <div class="docs-brand">
+    <a class="docs-home" href="/">
+      <Logo />
+      <span class="docs-name">enmascara</span>
+    </a>
+    <span class="docs-version">docs · v{corePackage.version}</span>
+  </div>
+  <div class="docs-search"><Search /></div>
+  <div class="docs-actions">
+    <a class="docs-link" href="/ring">El ring</a>
+    <a class="docs-link" href={REPOSITORY}>GitHub</a>
+    <ThemeToggle />
+  </div>
+</div>
+
+<style>
+  .docs-header {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-12);
+    color: var(--color-paper-200);
+  }
+
+  .docs-brand {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: var(--space-8);
+  }
+
+  .docs-home {
+    min-height: var(--space-44);
+    display: flex;
+    align-items: center;
+    gap: var(--space-8);
+    color: var(--color-paper-200);
+    text-decoration: none;
+  }
+
+  .docs-name {
+    font-family: var(--font-display);
+    font-size: var(--font-size-21);
+    letter-spacing: var(--letter-spacing-wide);
+  }
+
+  .docs-version {
+    font-family: var(--font-code);
+    font-size: var(--font-size-12);
+    color: var(--color-ink-250);
+    white-space: nowrap;
+  }
+
+  .docs-search {
+    display: flex;
+    margin-inline-start: auto;
+  }
+
+  .docs-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-6);
+  }
+
+  .docs-link {
+    display: none;
+    min-height: var(--space-44);
+    align-items: center;
+    padding: 0 var(--space-12);
+    color: var(--color-ink-50);
+    font-size: var(--font-size-15);
+    text-decoration: none;
+  }
+
+  @media (min-width: 50rem) {
+    .docs-header {
+      gap: var(--space-16);
+    }
+
+    .docs-brand {
+      gap: var(--space-14);
+    }
+
+    .docs-name {
+      font-size: var(--font-size-23);
+    }
+
+    .docs-version {
+      padding: var(--space-4) var(--space-10);
+      border: 1px solid var(--color-ink-700);
+      border-radius: var(--radius-pill);
+      font-size: var(--font-size-13);
+    }
+
+    .docs-search {
+      flex: 0 1 var(--width-docs-search);
+      margin-inline-start: 0;
+    }
+
+    .docs-link {
+      display: flex;
+    }
+  }
+</style>

@@ -22,6 +22,7 @@
     "apps/site/csp/**/*.ts",
     "apps/site/src/ring/**/*.ts",
     "apps/site/src/docs/**/*.ts",
+    "!apps/site/src/docs/dom/**",
     "!apps/site/src/ring/dom/**"
   ],
   "incremental": true,

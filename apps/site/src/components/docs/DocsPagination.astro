@@ -1,0 +1,72 @@
+---
+import { paginationLabel } from '../../docs/sidebar.ts';
+
+const { id, pagination } = Astro.locals.starlightRoute;
+const { prev, next } = pagination;
+---
+
+<div class="docs-pagination print:hidden">
+  {
+    prev && (
+      <a class="docs-pagination-link" href={prev.href} rel="prev">
+        <span class="docs-pagination-direction">
+          {Astro.locals.t('page.previousLink')}
+        </span>
+        <span class="docs-pagination-title">
+          {paginationLabel(id, { href: prev.href, label: prev.label })}
+        </span>
+      </a>
+    )
+  }
+  {
+    next && (
+      <a class="docs-pagination-link docs-pagination-next" href={next.href} rel="next">
+        <span class="docs-pagination-direction">
+          {Astro.locals.t('page.nextLink')}
+        </span>
+        <span class="docs-pagination-title">
+          {paginationLabel(id, { href: next.href, label: next.label })}
+        </span>
+      </a>
+    )
+  }
+</div>
+
+<style>
+  .docs-pagination {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(var(--width-docs-pagination), 100%), 1fr));
+    gap: var(--space-16);
+  }
+
+  .docs-pagination-link {
+    min-height: var(--space-44);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding: var(--space-16) var(--space-18);
+    border: 1px solid var(--sl-color-hairline);
+    border-radius: var(--radius-14);
+    color: var(--sl-color-white);
+    text-decoration: none;
+  }
+
+  .docs-pagination-link:hover {
+    border-color: var(--sl-color-accent);
+  }
+
+  .docs-pagination-next {
+    grid-column: -2;
+    text-align: end;
+  }
+
+  .docs-pagination-direction {
+    font-size: var(--font-size-13);
+    color: var(--sl-color-gray-3);
+  }
+
+  .docs-pagination-title {
+    font-weight: var(--font-weight-semibold);
+    font-size: var(--font-size-16);
+  }
+</style>
