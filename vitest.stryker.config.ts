@@ -12,6 +12,8 @@ export default defineConfig({
       'apps/site/test/inline-sources.test.ts',
       'apps/site/test/content-security-policy.test.ts',
       'apps/site/test/ring/**/*.test.ts',
+      'apps/site/test/docs/sidebar.test.ts',
+      'apps/site/test/docs/expected-output.test.ts',
     ],
     exclude: [
       '**/node_modules/**',

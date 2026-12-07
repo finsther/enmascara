@@ -3,6 +3,7 @@ import { defineConfig } from 'astro/config';
 import { contentSecurityPolicy } from './csp/content-security-policy.ts';
 import { readInlineSourceHashes } from './csp/inline-sources.ts';
 import hashList from './csp-hashes.json' with { type: 'json' };
+import { expectedOutputPlugin } from './src/docs/expected-output.ts';
 import { starlightSidebar } from './src/docs/sidebar.ts';
 
 export default defineConfig({
@@ -19,6 +20,7 @@ export default defineConfig({
       ],
       defaultLocale: 'root',
       locales: { root: { label: 'Español', lang: 'es' } },
+      expressiveCode: { plugins: [expectedOutputPlugin()] },
       sidebar: starlightSidebar().map(({ label, items }) => ({
         label,
         items: items.map((item) => ({ ...item })),

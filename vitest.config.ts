@@ -20,6 +20,7 @@ export default defineConfig({
         'tools/*/src/**/*.ts',
         'apps/site/csp/**/*.ts',
         'apps/site/src/ring/**/*.ts',
+        'apps/site/src/docs/**/*.ts',
       ],
       exclude: ['apps/site/src/ring/dom/**'],
       reporter: ['text', 'lcov'],
