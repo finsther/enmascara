@@ -1,4 +1,5 @@
 ---
+import { isReferenceSlug } from '../../docs/reference.ts';
 import { groupLabelOf } from '../../docs/sidebar.ts';
 
 const PAGE_TITLE_ID = '_top';
@@ -15,6 +16,13 @@ const group = groupLabelOf(id);
   )
 }
 <h1 id={PAGE_TITLE_ID} class="docs-title">{entry.data.title}</h1>
+{
+  isReferenceSlug(id) && (
+    <p class="docs-reference-note">
+      Esta referencia sale de la documentación del código y está en inglés.
+    </p>
+  )
+}
 
 <style>
   .docs-trail {
@@ -31,6 +39,12 @@ const group = groupLabelOf(id);
     line-height: var(--line-height-100);
     text-transform: uppercase;
     color: var(--sl-color-white);
+  }
+
+  .docs-reference-note {
+    margin: var(--space-12) 0 0;
+    font-size: var(--font-size-15);
+    color: var(--sl-color-gray-2);
   }
 
   @media (min-width: 50rem) {

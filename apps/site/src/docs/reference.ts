@@ -91,3 +91,20 @@ export function referencePluginOptions(
     typeDoc: referenceTypeDocOptions(),
   };
 }
+
+/**
+ * Tells whether a documentation page belongs to the generated reference.
+ *
+ * @param slug - Starlight slug of the page.
+ * @returns Whether the page is the index or a symbol page of a package.
+ * @example
+ * ```ts
+ * isReferenceSlug('docs/referencia/enmascara/functions/createredactor'); // true
+ * ```
+ */
+export function isReferenceSlug(slug: string): boolean {
+  return REFERENCE_PACKAGES.some(({ name }) => {
+    const packageSlug = `${REFERENCE_OUTPUT}/${name}`;
+    return slug === packageSlug || slug.startsWith(`${packageSlug}/`);
+  });
+}
