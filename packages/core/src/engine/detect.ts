@@ -1,12 +1,29 @@
 import type { IdentifierValidator } from '../validators/identifier-validator.js';
 import { type NormalizedText, toOriginalSpan } from './normalize.js';
 
+/**
+ * How sure the detector is that a finding is an identifier. Every type
+ * validated by its check digit is `'high'`.
+ */
 export type Confidence = 'high' | 'medium' | 'low';
 
+/**
+ * Where an identifier is in a text, without its value. Returned by
+ * `findings()`.
+ *
+ * @example
+ * ```ts
+ * const finding: Finding = { type: 'clabe', start: 6, end: 24, confidence: 'high' };
+ * ```
+ */
 export interface Finding {
+  /** Identifier type, such as `'clabe'` or `'card'`. */
   readonly type: string;
+  /** Position where the identifier starts, in UTF-16 code units of the original text. */
   readonly start: number;
+  /** Position right after the identifier, in UTF-16 code units of the original text. */
   readonly end: number;
+  /** How sure the detector is; see {@link Confidence}. */
   readonly confidence: Confidence;
 }
 

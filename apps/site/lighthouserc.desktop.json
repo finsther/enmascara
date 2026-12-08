@@ -7,7 +7,8 @@
         "http://localhost/ring/index.html",
         "http://localhost/docs/index.html",
         "http://localhost/docs/inicio-rapido/index.html",
-        "http://localhost/docs/identificadores/clabe/index.html"
+        "http://localhost/docs/identificadores/clabe/index.html",
+        "http://localhost/docs/referencia/enmascara/functions/createredactor/index.html"
       ],
       "numberOfRuns": 3,
       "settings": {

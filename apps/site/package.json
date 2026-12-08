@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "astro build",
+    "build": "node scripts/check-reference.ts && astro build",
     "csp:hashes": "astro build && node scripts/write-csp-hashes.ts && astro build",
     "lighthouse": "lhci autorun --config=lighthouserc.mobile.json && lhci autorun --config=lighthouserc.desktop.json",
     "preview": "astro preview",
@@ -21,6 +21,9 @@
     "@playwright/test": "1.65.1",
     "astro": "7.4.13",
     "enmascara": "workspace:*",
+    "starlight-typedoc": "0.23.3",
+    "typedoc": "0.28.20",
+    "typedoc-plugin-markdown": "4.14.1",
     "typescript": "5.9.3",
     "yaml": "2.9.1"
   }

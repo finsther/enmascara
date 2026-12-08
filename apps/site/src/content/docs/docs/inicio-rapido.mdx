@@ -76,13 +76,7 @@ logger.info(safePayload, 'transfer.created');
 
 ## Opciones de `createRedactor`
 
-| Opción | Tipo | Descripción |
-| --- | --- | --- |
-| `detect` | `IdentifierType[]` | Tipos a detectar: `'clabe'`, `'curp'`, `'rfc'` y `'card'`. Por omisión, todos. |
-| `strategy` | `StrategyName` o `{ default, clabe, curp, rfc, card }` | Estrategia para todo o por tipo: `'redact'`, `'partial'` o `'hmac'`. Por omisión, `'redact'`. |
-| `hmacKey` | `string` o `Uint8Array` | Obligatoria si algún tipo usa `'hmac'`. Al menos 32 bytes. |
-| `maxInputLength` | `number` | Caracteres que se revisan por texto; el resto se reemplaza por `[REDACTED]`. Por omisión, 1,000,000. |
-| `maxDepth` | `number` | Niveles de anidación que copia `redact.object()`; lo más profundo pasa a `[MaxDepth]`. Por omisión, 32. |
+`createRedactor` acepta qué tipos detectar, la estrategia para todos o por tipo, la llave de incógnito y dos límites: caracteres por texto y niveles de anidación. Todas, con sus tipos y valores por omisión, están en la [referencia de `RedactorOptions`](/docs/referencia/enmascara/interfaces/redactoroptions/).
 
 Una configuración inválida lanza `InvalidConfigurationError` al crear el redactor. El mensaje nunca repite la llave ni los valores recibidos.
 

@@ -1,3 +1,5 @@
+import { REFERENCE_PACKAGES } from './reference.ts';
+
 /** One page of the documentation menu. */
 export interface DocsPage {
   /** Name shown in the menu. */
@@ -14,6 +16,8 @@ export interface DocsGroup {
   readonly pages: readonly DocsPage[];
   /** Text shown after the pages for something that has no page yet. */
   readonly upcoming?: string;
+  /** Whether the pages below each page's address also belong to the group. */
+  readonly includesNestedPages?: boolean;
 }
 
 /** A group as Starlight's `sidebar` option expects it. */
@@ -79,6 +83,14 @@ export const DOCS_GROUPS: readonly DocsGroup[] = [
       },
     ],
   },
+  {
+    label: 'Referencia de API',
+    pages: REFERENCE_PACKAGES.map(({ name }) => ({
+      label: name,
+      slug: `docs/referencia/${name}`,
+    })),
+    includesNestedPages: true,
+  },
 ];
 
 /**
@@ -98,6 +110,14 @@ export function starlightSidebar(): readonly StarlightSidebarGroup[] {
   }));
 }
 
+function belongsTo(group: DocsGroup, slug: string): boolean {
+  return group.pages.some(
+    (page) =>
+      page.slug === slug ||
+      (group.includesNestedPages === true && slug.startsWith(`${page.slug}/`)),
+  );
+}
+
 /**
  * Names the group a page belongs to.
  *
@@ -109,10 +129,7 @@ export function starlightSidebar(): readonly StarlightSidebarGroup[] {
  * ```
  */
 export function groupLabelOf(slug: string): string {
-  return (
-    DOCS_GROUPS.find(({ pages }) => pages.some((page) => page.slug === slug))
-      ?.label ?? ''
-  );
+  return DOCS_GROUPS.find((group) => belongsTo(group, slug))?.label ?? '';
 }
 
 /**

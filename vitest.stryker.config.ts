@@ -14,6 +14,7 @@ export default defineConfig({
       'apps/site/test/ring/**/*.test.ts',
       'apps/site/test/docs/sidebar.test.ts',
       'apps/site/test/docs/expected-output.test.ts',
+      'apps/site/test/docs/reference.test.ts',
     ],
     exclude: [
       '**/node_modules/**',

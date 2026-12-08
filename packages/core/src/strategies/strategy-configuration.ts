@@ -5,6 +5,11 @@ import type { MaskingStrategy } from './masking-strategy.js';
 import { createPartialStrategy } from './partial-strategy.js';
 import { redactStrategy } from './redact-strategy.js';
 
+/**
+ * How a detected value is masked: `'redact'` writes its type, as in
+ * `[CURP]`; `'partial'` keeps its last characters; `'hmac'` writes a stable
+ * tag, as in `[CURP:3f9a1c]`.
+ */
 export type StrategyName = 'redact' | 'partial' | 'hmac';
 
 export type StrategyByType = Readonly<Partial<Record<string, StrategyName>>>;

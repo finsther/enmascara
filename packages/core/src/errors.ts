@@ -14,5 +14,6 @@
  * ```
  */
 export class InvalidConfigurationError extends Error {
+  /** Always `'InvalidConfigurationError'`, so the error can be told apart after serialization. */
   override readonly name = 'InvalidConfigurationError';
 }

@@ -26,7 +26,7 @@ La documentación vive en Starlight bajo `/docs/` desde la historia 5, con una s
 4. **Los ejemplos se ejecutan.**
    - Cada bloque `ts` con un comentario `// →` corre en CI contra el paquete construido, con la misma herramienta que prueba el README.
    - Toda CLABE, CURP, RFC o tarjeta que el paquete detecte en una página tiene que estar en la lista `valid` de `spec/fixtures`.
-   - La tabla de opciones del Inicio rápido tiene exactamente las claves de `RedactorOptions`, leídas con el compilador de TypeScript.
+   - La tabla de opciones del Inicio rápido tenía exactamente las claves de `RedactorOptions`. La historia 8 la reemplazó por un enlace a la referencia (ADR 0013).
 5. **La salida esperada se escribe como comentario y se muestra como la franja del diseño.**
    - Un plugin de Expressive Code (`apps/site/src/docs/expected-output.ts`) quita el `// → …` de la última línea y pone debajo del bloque una línea "→ …". El archivo fuente conserva el comentario que el test ejecuta.
    - Solo lo hace cuando el bloque tiene una sola expectativa, en su última línea, como en el diseño. Si tiene varias, cada comentario se queda junto a su línea para no perder a qué expresión corresponde cada resultado.
