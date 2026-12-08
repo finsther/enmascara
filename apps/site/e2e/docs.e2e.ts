@@ -346,6 +346,14 @@ test.describe('API reference', () => {
     );
   });
 
+  test('keeps the case of symbol names in titles', async ({ page }) => {
+    await visit(page, '/docs/referencia/enmascara/functions/createredactor/');
+    const title = page.getByRole('heading', { level: 1 });
+
+    await expect(title).toHaveCSS('text-transform', 'none');
+    await expect(title).toHaveCSS('font-family', /^"IBM Plex Mono"/);
+  });
+
   test('is reached from the quick start options', async ({ page }) => {
     await visit(page, QUICK_START);
 
