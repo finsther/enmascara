@@ -9,8 +9,6 @@ type BeforeSend = NonNullable<NodeOptions['beforeSend']>;
 type BeforeSendTransaction = NonNullable<NodeOptions['beforeSendTransaction']>;
 type BeforeSendSpan = NonNullable<NodeOptions['beforeSendSpan']>;
 type BeforeBreadcrumb = NonNullable<NodeOptions['beforeBreadcrumb']>;
-type BeforeSendLog = NonNullable<NodeOptions['beforeSendLog']>;
-type BeforeSendMetric = NonNullable<NodeOptions['beforeSendMetric']>;
 type ItemHook<Item> = (item: Item) => Item | null;
 type EventHint = Parameters<BeforeSend>[1];
 type EventHook<Event> = (
@@ -43,12 +41,18 @@ const markStaticSpanCallback: typeof sentry.withStaticSpan | undefined =
  * ```
  */
 export type MaskedSentryOptions = NodeOptions & {
+  /** The integrations received, plus the one that masks the envelope's `trace` header. */
   readonly integrations: NonNullable<NodeOptions['integrations']>;
-  readonly beforeSend: BeforeSend;
-  readonly beforeSendSpan: BeforeSendSpan;
-  readonly beforeBreadcrumb: BeforeBreadcrumb;
-  readonly beforeSendLog: BeforeSendLog;
-  readonly beforeSendMetric: BeforeSendMetric;
+  /** Masks errors and messages after your own `beforeSend`, and drops them if masking fails. */
+  readonly beforeSend: NonNullable<NodeOptions['beforeSend']>;
+  /** Masks spans after your own `beforeSendSpan`, keeping only their timing if masking fails. */
+  readonly beforeSendSpan: NonNullable<NodeOptions['beforeSendSpan']>;
+  /** Masks breadcrumbs after your own `beforeBreadcrumb`, and drops them if masking fails. */
+  readonly beforeBreadcrumb: NonNullable<NodeOptions['beforeBreadcrumb']>;
+  /** Masks logs after your own `beforeSendLog`, and drops them if masking fails. */
+  readonly beforeSendLog: NonNullable<NodeOptions['beforeSendLog']>;
+  /** Masks metrics after your own `beforeSendMetric`, and drops them if masking fails. */
+  readonly beforeSendMetric: NonNullable<NodeOptions['beforeSendMetric']>;
 };
 
 function isPromiseLike<Event>(
