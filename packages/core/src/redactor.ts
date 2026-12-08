@@ -45,7 +45,10 @@ export interface RedactorOptions {
    */
   readonly strategy?:
     | StrategyName
-    | ({ readonly default?: StrategyName } & {
+    | ({
+        /** Strategy for every type without its own. Defaults to `'redact'`. */
+        readonly default?: StrategyName;
+      } & {
         readonly [Type in IdentifierType]?: StrategyName;
       });
   /**
