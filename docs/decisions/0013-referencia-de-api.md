@@ -18,7 +18,10 @@ La referencia de API documenta cada símbolo que exportan `enmascara`, `enmascar
    - Cada una parte solo del `src/index.ts` del paquete, que es lo que publica su `package.json`, y usa el `tsconfig.json` del paquete. Así resuelve pino, Express y Sentry con las versiones del paquete.
    - Las páginas se generan en el build, en `apps/site/src/content/docs/docs/referencia/<paquete>/`, y no se versionan.
    - La configuración vive en `apps/site/src/docs/reference.ts`.
-2. **El build falla si un export no tiene documentación.** TypeDoc valida `notDocumented`, `notExported` e `invalidLink`, y trata las advertencias como errores. Un test corre TypeDoc con esa misma configuración sobre un paquete de prueba con un export sin TSDoc y exige que falle.
+2. **El build falla si un export no tiene documentación.**
+   - `starlight-typedoc` convierte y genera, pero nunca corre la validación de TypeDoc. Por eso el build del sitio corre primero `scripts/check-reference.ts`, que valida los cuatro paquetes con `notDocumented`, `notExported` e `invalidLink` y sale con error si encuentra algo.
+   - La misma función (`referenceProblems`) se prueba sobre tres paquetes de prueba: uno sin TSDoc, uno que menciona un tipo no exportado y uno con un `{@link}` roto. Un cuarto, documentado, debe pasar.
+   - `treatWarningsAsErrors` sigue activo en `starlight-typedoc`, para que una advertencia de TypeDoc al generar también detenga el build.
 3. **Los ejemplos se compilan, no se ejecutan.**
    - Un test toma cada bloque `ts` de la sección "Example" de las páginas generadas y lo compila con TypeScript, como si estuviera en el directorio de su paquete.
    - Si el ejemplo no importa nada, recibe un `import` de todos los exports de su paquete.
@@ -38,7 +41,16 @@ La referencia de API documenta cada símbolo que exportan `enmascara`, `enmascar
 
 ### Lo que se midió al construirlo
 
-Pendiente hasta el PR.
+- **La validación encontró 34 problemas reales** que el build ocultaba:
+  - 9 en `enmascara`: `Finding` y sus campos, `Confidence`, `StrategyName`, `InvalidConfigurationError.name` y la estrategia `default`.
+  - 14 en `enmascara-express`: los campos de `ViewableRequest` y `MaskedRequestFields`, y `RedactedRequestView`, que apuntaba a un tipo interno.
+  - 11 en `enmascara-sentry`: los campos de `MaskedSentryOptions`, tipados con alias internos.
+  - Se corrigieron en los paquetes, cada uno con su `test:` antes del `fix:` y un changeset de parche. Solo cambian TSDoc y tipos; el comportamiento es el mismo.
+- **Un ejemplo no compilaba:** el de `maskedSentryOptions` usaba `process.env.SENTRY_DSN`, que el `tsconfig` estricto rechaza (`noPropertyAccessFromIndexSignature`).
+- **Mutación:** en el sandbox de Stryker el código de los paquetes está instrumentado y TypeDoc reporta problemas sobre ese código. La validación de los paquetes reales vive en `reference-packages.test.ts`, fuera de la mutación. Los módulos de `src/docs` quedan sin sobrevivientes.
+- **Títulos:** Anton en mayúsculas deformaba los nombres de símbolo (`CREATEREDACTOR`). Las páginas de la referencia usan la fuente de código y conservan mayúsculas y minúsculas.
+- **CSP:** las páginas generadas solo agregan atributos `style` de colores de resaltado y de profundidad de lista, ningún script.
+- **Resultados en local:** 40 páginas construidas (22 de la referencia), 242 tests de Vitest del sitio, 335 de Playwright a 390 y 1440 px, y Lighthouse de 100 en la página de `createRedactor` en móvil y escritorio.
 
 ## Seguridad
 
