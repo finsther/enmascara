@@ -1,0 +1,49 @@
+# ADR 0013: Referencia de API generada
+
+- **Estado:** aceptado
+- **Fecha:** 2026-12-08
+- **Historia:** Sprint 3, historia 8
+
+## Contexto
+
+La referencia de API documenta cada símbolo que exportan `enmascara`, `enmascara-pino`, `enmascara-express` y `enmascara-sentry`. Tiene que salir de los TSDoc del código para no desfasarse. El plan del sprint marcaba como riesgo que la integración de TypeDoc con Starlight no soportara Astro 7.
+
+## Lo que midió el spike
+
+`starlight-typedoc` 0.23.3, con TypeDoc 0.28.20 y `typedoc-plugin-markdown` 4.14.1, generó las 22 páginas de los cuatro paquetes con Astro 7.4.13 y Starlight 0.43.1 en el primer intento. Sus dependencias pares piden Astro 6 o posterior y Starlight 0.39 o posterior. La validación de TypeDoc pasó porque todo lo público ya estaba documentado. No hizo falta la alternativa de generar Markdown aparte.
+
+## Decisiones
+
+1. **Una instancia de `starlight-typedoc` por paquete.**
+   - Cada una parte solo del `src/index.ts` del paquete, que es lo que publica su `package.json`, y usa el `tsconfig.json` del paquete. Así resuelve pino, Express y Sentry con las versiones del paquete.
+   - Las páginas se generan en el build, en `apps/site/src/content/docs/docs/referencia/<paquete>/`, y no se versionan.
+   - La configuración vive en `apps/site/src/docs/reference.ts`.
+2. **El build falla si un export no tiene documentación.** TypeDoc valida `notDocumented`, `notExported` e `invalidLink`, y trata las advertencias como errores. Un test corre TypeDoc con esa misma configuración sobre un paquete de prueba con un export sin TSDoc y exige que falle.
+3. **Los ejemplos se compilan, no se ejecutan.**
+   - Un test toma cada bloque `ts` de la sección "Example" de las páginas generadas y lo compila con TypeScript, como si estuviera en el directorio de su paquete.
+   - Si el ejemplo no importa nada, recibe un `import` de todos los exports de su paquete.
+   - Varios ejemplos levantan Express, pino o Sentry de verdad. Lo que el paquete produce ya se prueba en la documentación y en `examples/`.
+4. **Solo símbolos públicos.** Un test compara los símbolos de las páginas generadas de cada paquete con los exports de su `index.ts`, leídos con el compilador de TypeScript.
+5. **En inglés, tal cual.** La referencia muestra los TSDoc en inglés. La entrada del grupo lo dice en español. Traducirlos duplicaría cada comentario y lo desfasaría del código.
+6. **Menú.** Un grupo "Referencia de API" con una entrada por paquete, al final del menú. El diseño enlista cuatro entradas del núcleo (`createRedactor()`, `redact.text()`, `redact.object()` y `redact.findings()`); esas están en la página de `enmascara`. Las páginas de cada símbolo muestran la ruta "Referencia de API / paquete".
+7. **Índice y fuentes.**
+   - El índice de cada paquete queda en `/docs/referencia/<paquete>/` (`entryFileName: 'index'`).
+   - Los enlaces "Defined in" apuntan a `main` (`gitRevision: 'main'`), no al commit local de quien construye.
+8. **El Inicio rápido enlaza a la referencia** de `RedactorOptions` en lugar de repetir la tabla de opciones (`docs/sprint-3.md`, historia 8).
+
+## Consecuencias
+
+- Un export nuevo sin TSDoc, o un enlace `{@link}` roto, deja el build en rojo.
+- La referencia agrega 22 páginas al build. Playwright recorre todas las páginas construidas de `/docs/`, así que cada una pasa axe, la CSP y la regla de cero peticiones externas.
+
+### Lo que se midió al construirlo
+
+Pendiente hasta el PR.
+
+## Seguridad
+
+| Amenaza | Blindaje | Test |
+| --- | --- | --- |
+| La referencia incluye código interno | TypeDoc parte solo de `src/index.ts` de cada paquete | Los símbolos generados son exactamente los exports |
+| Un ejemplo de la referencia filtra datos reales | Los TSDoc usan valores de `spec/fixtures` | El test de identificadores recorre también las páginas generadas |
+| Rastreo o scripts de terceros | Las páginas generadas son Markdown servido por Starlight | Playwright en cada página construida |
