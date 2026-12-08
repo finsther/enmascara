@@ -1,14 +1,13 @@
 import { fileURLToPath } from 'node:url';
-import { Application } from 'typedoc';
 import { describe, expect, it } from 'vitest';
 import {
   REFERENCE_PACKAGES,
   referencePluginOptions,
   referenceTypeDocOptions,
 } from '../../src/docs/reference.ts';
+import { referenceProblems } from '../../src/docs/reference-validation.ts';
 
-const VALIDATION_TIMEOUT = 30_000;
-const MARKDOWN_PLUGIN = 'typedoc-plugin-markdown';
+const VALIDATION_TIMEOUT = 60_000;
 
 function fixture(name: string, file: string): string {
   return fileURLToPath(
@@ -16,20 +15,11 @@ function fixture(name: string, file: string): string {
   );
 }
 
-async function validationErrors(name: string): Promise<number> {
-  const app = await Application.bootstrapWithPlugins({
-    ...referenceTypeDocOptions(),
-    plugin: [MARKDOWN_PLUGIN],
+function fixtureOptions(name: string) {
+  return {
     entryPoints: [fixture(name, 'index.ts')],
     tsconfig: fixture(name, 'tsconfig.json'),
-    logLevel: 'None',
-  });
-  const project = await app.convert();
-  if (project === undefined) {
-    return Number.POSITIVE_INFINITY;
-  }
-  app.validate(project);
-  return app.logger.errorCount;
+  };
 }
 
 describe('REFERENCE_PACKAGES', () => {
@@ -64,11 +54,15 @@ describe('referenceTypeDocOptions', () => {
       gitRevision: 'main',
     });
   });
+});
 
+describe('referenceProblems', () => {
   it(
-    'fails on an export without documentation',
+    'counts an export without documentation',
     async () => {
-      expect(await validationErrors('undocumented')).toBeGreaterThan(0);
+      expect(
+        await referenceProblems(fixtureOptions('undocumented')),
+      ).toBeGreaterThan(0);
     },
     VALIDATION_TIMEOUT,
   );
@@ -76,7 +70,25 @@ describe('referenceTypeDocOptions', () => {
   it(
     'accepts a documented export',
     async () => {
-      expect(await validationErrors('documented')).toBe(0);
+      expect(await referenceProblems(fixtureOptions('documented'))).toBe(0);
+    },
+    VALIDATION_TIMEOUT,
+  );
+
+  it.each(REFERENCE_PACKAGES)(
+    'finds nothing undocumented in $name',
+    async (referencePackage) => {
+      const { entryPoints, tsconfig } =
+        referencePluginOptions(referencePackage);
+      const fromSite = (path: string) =>
+        fileURLToPath(new URL(`../../${path}`, import.meta.url));
+
+      expect(
+        await referenceProblems({
+          entryPoints: entryPoints.map(fromSite),
+          tsconfig: fromSite(tsconfig),
+        }),
+      ).toBe(0);
     },
     VALIDATION_TIMEOUT,
   );
