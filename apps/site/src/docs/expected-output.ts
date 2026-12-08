@@ -74,7 +74,7 @@ function expectationCount(lines: readonly string[]): number {
  */
 export function splitExpectedOutput(code: string): ExpectedOutput {
   const lines = code.split('\n');
-  const lastLine = lines.at(-1) ?? '';
+  const lastLine = code.slice(code.lastIndexOf('\n') + 1);
   if (expectationCount(lines) !== 1 || !lastLine.includes(EXPECTATION_MARK)) {
     return { code, output: '' };
   }
