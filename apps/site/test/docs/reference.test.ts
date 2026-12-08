@@ -53,6 +53,8 @@ describe('referenceTypeDocOptions', () => {
       readme: 'none',
       entryFileName: 'index',
       gitRevision: 'main',
+      treatWarningsAsErrors: true,
+      treatValidationWarningsAsErrors: true,
     });
   });
 });
@@ -69,27 +71,29 @@ describe('referenceProblems', () => {
   );
 
   it(
-    'accepts a documented export',
+    'counts an export that names a type the package does not export',
     async () => {
-      expect(await referenceProblems(fixtureOptions('documented'))).toBe(0);
+      expect(
+        await referenceProblems(fixtureOptions('unexported')),
+      ).toBeGreaterThan(0);
     },
     VALIDATION_TIMEOUT,
   );
 
-  it.each(REFERENCE_PACKAGES)(
-    'finds nothing undocumented in $name',
-    async (referencePackage) => {
-      const { entryPoints, tsconfig } =
-        referencePluginOptions(referencePackage);
-      const fromSite = (path: string) =>
-        fileURLToPath(new URL(`../../${path}`, import.meta.url));
-
+  it(
+    'counts a broken link',
+    async () => {
       expect(
-        await referenceProblems({
-          entryPoints: entryPoints.map(fromSite),
-          tsconfig: fromSite(tsconfig),
-        }),
-      ).toBe(0);
+        await referenceProblems(fixtureOptions('broken-link')),
+      ).toBeGreaterThan(0);
+    },
+    VALIDATION_TIMEOUT,
+  );
+
+  it(
+    'accepts a documented export',
+    async () => {
+      expect(await referenceProblems(fixtureOptions('documented'))).toBe(0);
     },
     VALIDATION_TIMEOUT,
   );
