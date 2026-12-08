@@ -8,8 +8,6 @@ import { toExecutableModule } from '../../../../packages/core/test/support/readm
 import {
   type DocsSource,
   docsSources,
-  optionNamesOfTable,
-  redactorOptionNames,
   runnableExamples,
   typescriptBlocks,
 } from '../support/docs-examples.ts';
@@ -18,6 +16,9 @@ const HMAC_KEY_VARIABLE = 'ENMASCARA_HMAC_KEY';
 const SITE_DIRECTORY = fileURLToPath(new URL('../..', import.meta.url));
 const FIXTURE_TYPES = ['clabe', 'curp', 'rfc', 'card'] as const;
 const SEPARATORS = /[\s-]/g;
+const REDACTOR_OPTIONS_REFERENCE =
+  '/docs/referencia/enmascara/interfaces/redactoroptions/';
+const OPTIONS_TABLE_ROW = /^\|\s*`maxInputLength`\s*\|/m;
 
 interface TypeFixture {
   readonly valid: readonly { readonly value: string }[];
@@ -147,15 +148,13 @@ describe('identifiers in the documentation', () => {
   );
 });
 
-describe('the options table of the quick start', () => {
-  it('lists exactly the options of createRedactor', () => {
+describe('the options of the quick start', () => {
+  it('link to the API reference instead of repeating it', () => {
     const quickStart = docsSources().find(({ path }) =>
       path.endsWith('inicio-rapido.mdx'),
     );
 
-    expect(quickStart).toBeDefined();
-    expect([...optionNamesOfTable(quickStart?.source ?? '')].sort()).toEqual(
-      [...redactorOptionNames()].sort(),
-    );
+    expect(quickStart?.source).toContain(REDACTOR_OPTIONS_REFERENCE);
+    expect(quickStart?.source).not.toMatch(OPTIONS_TABLE_ROW);
   });
 });
