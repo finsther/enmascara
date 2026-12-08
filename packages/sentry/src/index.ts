@@ -183,7 +183,7 @@ function maskedBeforeBreadcrumb(
  * import { maskedSentryOptions } from 'enmascara-sentry';
  *
  * Sentry.init(
- *   maskedSentryOptions(createRedactor(), { dsn: process.env.SENTRY_DSN }),
+ *   maskedSentryOptions(createRedactor(), { dsn: process.env['SENTRY_DSN'] }),
  * );
  *
  * Sentry.captureException(new Error('RFC GODE561231GR8 no coincide'));
