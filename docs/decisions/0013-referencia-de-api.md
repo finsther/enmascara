@@ -10,7 +10,7 @@ La referencia de API documenta cada símbolo que exportan `enmascara`, `enmascar
 
 ## Lo que midió el spike
 
-`starlight-typedoc` 0.23.3, con TypeDoc 0.28.20 y `typedoc-plugin-markdown` 4.14.1, generó las 22 páginas de los cuatro paquetes con Astro 7.4.13 y Starlight 0.43.1 en el primer intento. Sus dependencias pares piden Astro 6 o posterior y Starlight 0.39 o posterior. La validación de TypeDoc pasó porque todo lo público ya estaba documentado. No hizo falta la alternativa de generar Markdown aparte.
+`starlight-typedoc` 0.23.3, con TypeDoc 0.28.20 y `typedoc-plugin-markdown` 4.14.1, generó las 22 páginas de los cuatro paquetes con Astro 7.4.13 y Starlight 0.43.1 en el primer intento. Sus dependencias pares piden Astro 6 o posterior y Starlight 0.39 o posterior. No hizo falta la alternativa de generar Markdown aparte. El build pasó, pero solo porque `starlight-typedoc` no corre la validación de TypeDoc; al correrla aparecieron 34 problemas (ver Lo que se midió).
 
 ## Decisiones
 
