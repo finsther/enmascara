@@ -1,6 +1,7 @@
 import { existsSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { REFERENCE_PACKAGES } from '../../src/docs/reference.ts';
 import {
   DOCS_GROUPS,
   groupLabelOf,
@@ -14,6 +15,7 @@ const CONTENT_DIRECTORY = resolve(
   '../../src/content/docs',
 );
 const PAGE_EXTENSIONS = ['.md', '.mdx'];
+const GENERATED_REFERENCE = 'docs/referencia/';
 
 function contentSlugs(): readonly string[] {
   return readdirSync(CONTENT_DIRECTORY, { recursive: true, encoding: 'utf8' })
@@ -57,6 +59,15 @@ describe('DOCS_GROUPS', () => {
         label: 'Seguridad',
         pages: ['Modelo de amenazas', 'Reportar una vulnerabilidad'],
       },
+      {
+        label: 'Referencia de API',
+        pages: [
+          'enmascara',
+          'enmascara-pino',
+          'enmascara-express',
+          'enmascara-sentry',
+        ],
+      },
     ]);
   });
 
@@ -67,16 +78,29 @@ describe('DOCS_GROUPS', () => {
       undefined,
       undefined,
       undefined,
+      undefined,
     ]);
   });
 
-  it('has a content file for every page and a page for every content file', () => {
+  it('has a content file for every written page and a page for every one', () => {
     const slugs = DOCS_GROUPS.flatMap(({ pages }) =>
       pages.map(({ slug }) => slug),
-    );
+    ).filter((slug) => !slug.startsWith(GENERATED_REFERENCE));
 
     expect(slugs.filter((slug) => !hasContentFile(slug))).toEqual([]);
-    expect(contentSlugs()).toEqual([...slugs].sort());
+    expect(
+      contentSlugs().filter((slug) => !slug.startsWith(GENERATED_REFERENCE)),
+    ).toEqual([...slugs].sort());
+  });
+
+  it('links each package of the generated reference to its index', () => {
+    const reference = DOCS_GROUPS.find(
+      ({ label }) => label === 'Referencia de API',
+    );
+
+    expect(reference?.pages.map(({ slug }) => slug)).toEqual(
+      REFERENCE_PACKAGES.map(({ name }) => `${GENERATED_REFERENCE}${name}`),
+    );
   });
 });
 
@@ -102,6 +126,12 @@ describe('groupLabelOf', () => {
     expect(groupLabelOf('docs/identificadores/clabe')).toBe('Identificadores');
   });
 
+  it('names the reference group for every generated page of a package', () => {
+    expect(
+      groupLabelOf('docs/referencia/enmascara/functions/createredactor'),
+    ).toBe('Referencia de API');
+  });
+
   it('gives an empty label to a page outside the menu', () => {
     expect(groupLabelOf('docs/otra')).toBe('');
   });
@@ -124,6 +154,15 @@ describe('paginationLabel', () => {
         label: 'Instalación',
       }),
     ).toBe('Instalación');
+  });
+
+  it('names the reference group when the security pages lead to it', () => {
+    expect(
+      paginationLabel('docs/seguridad/reportar-una-vulnerabilidad', {
+        href: '/docs/referencia/enmascara/',
+        label: 'enmascara',
+      }),
+    ).toBe('Referencia de API: enmascara');
   });
 
   it('adds the group when the link goes to another group', () => {
