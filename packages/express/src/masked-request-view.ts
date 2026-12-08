@@ -3,7 +3,7 @@ import {
   hasMaskableHeaders,
   withoutCredentialHeaders,
 } from './credential-headers.js';
-import { REDACTED_RECORD, type RedactedRecord } from './masking.js';
+import { REDACTED_RECORD } from './masking.js';
 import { isRecord, type UnknownRecord } from './records.js';
 
 /**
@@ -11,27 +11,46 @@ import { isRecord, type UnknownRecord } from './records.js';
  * Express 4 or 5 `Request` has all of them.
  */
 export interface ViewableRequest {
+  /** HTTP method, such as `'GET'`. */
   readonly method?: string | undefined;
+  /** Path and query after Express strips a mount path. */
   readonly url?: string | undefined;
+  /** Path and query as the client sent them; preferred over `url`. */
   readonly originalUrl?: string | undefined;
+  /** Route parameters, filled once a route matches. */
   readonly params?: unknown;
+  /** Parsed query string. */
   readonly query?: unknown;
+  /** Request headers. */
   readonly headers?: unknown;
+  /** Parsed body, if a body parser ran. */
   readonly body?: unknown;
 }
 
 /** A masked copy of the parts of a request worth logging. */
 export interface MaskedRequestFields {
+  /** HTTP method, as received. */
   readonly method: unknown;
+  /** `originalUrl`, or `url` without it, with its identifiers masked. */
   readonly url: unknown;
+  /** Masked copy of the route parameters. */
   readonly params: unknown;
+  /** Masked copy of the parsed query string. */
   readonly query: unknown;
+  /** Masked copy of the headers; credential headers are `[REDACTED]`. */
   readonly headers: unknown;
+  /** Masked copy of the body. */
   readonly body: unknown;
 }
 
-/** What {@link maskedRequestView} returns when masking fails. */
-export type RedactedRequestView = RedactedRecord;
+/**
+ * What {@link maskedRequestView} returns when masking fails:
+ * `{ enmascara: '[REDACTED]' }`.
+ */
+export type RedactedRequestView = Readonly<{
+  /** Always `'[REDACTED]'`. */
+  enmascara: '[REDACTED]';
+}>;
 
 /** The result of {@link maskedRequestView}. */
 export type MaskedRequestView = MaskedRequestFields | RedactedRequestView;
