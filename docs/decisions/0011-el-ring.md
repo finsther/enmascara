@@ -84,6 +84,7 @@ Otras decisiones:
 - **CLS del título en CI.** Lighthouse de escritorio en `/` dio 82 en CI y 100 en macOS. En Linux no existe Impact, así que el respaldo del título en Anton era más ancho, el título ocupaba más líneas hasta que cargaba la fuente, y la banda del ring compacto, visible a 940 px de alto, se desplazaba. Con Verdana como respaldo se reprodujo en macOS (CLS 0,361, rendimiento 83). `/` y `/ring` precargan ahora la cara latina de Anton (`DisplayFontPreload.astro`); con el mismo respaldo ancho, CLS de 0,001 y rendimiento de 100. Un test del build exige la precarga.
 - **El sitio resuelve `enmascara` al código fuente** con `paths` en su `tsconfig.json`, como los demás paquetes del workspace; Astro aplica la misma ruta como alias de Vite. Así CI construye y verifica el sitio sin construir antes `packages/core`.
 - **Hueco en móvil.** El `flex-basis` de los paneles, pensado como ancho en escritorio, se volvía altura en la columna móvil y dejaba 343 px vacíos. Un test de Playwright mide ahora la separación entre las partes.
+- **Biome 2.6.10 revisa los `tabindex` de las plantillas.** La tabla de hallazgos y el panel de código tenían `tabindex="0"` porque se desplazaban de lado y axe pide que una zona desplazable reciba foco. Ahora ajustan su texto en lugar de desplazarse, así que no necesitan foco ni `tabindex`.
 - **Tests de Playwright:** 78 en verde a 390 y 1440 px, 38 de ellos del ring.
 
 ## Seguridad

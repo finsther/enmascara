@@ -188,7 +188,7 @@ const summary = isFull
               {summary}
             </p>
           </div>
-          <div class="ring-table-box" tabindex="0">
+          <div class="ring-table-box">
             <table class="ring-table" aria-labelledby={`${prefix}-findings`}>
               <thead>
                 <tr>
@@ -240,7 +240,7 @@ const summary = isFull
           <h2 id={`${prefix}-code`} class="ring-code-title">
             Lo mismo en tu código
           </h2>
-          <pre class="ring-code-block" tabindex="0"><code data-ring-code>{codeSnippet(DEFAULT_RING_OPTIONS)}</code></pre>
+          <pre class="ring-code-block"><code data-ring-code>{codeSnippet(DEFAULT_RING_OPTIONS)}</code></pre>
           <p class="ring-demo-key" hidden data-ring-demo-key>
             En el ring, incógnito usa una llave de demostración. En tu
             aplicación usa la tuya, de al menos 32 bytes.
@@ -248,7 +248,7 @@ const summary = isFull
         </aside>
         <details class="ring-code ring-mobile-only">
           <summary class="ring-code-title">Lo mismo en tu código</summary>
-          <pre class="ring-code-block" tabindex="0"><code data-ring-code>{codeSnippet(DEFAULT_RING_OPTIONS)}</code></pre>
+          <pre class="ring-code-block"><code data-ring-code>{codeSnippet(DEFAULT_RING_OPTIONS)}</code></pre>
           <p class="ring-demo-key" hidden data-ring-demo-key>
             En el ring, incógnito usa una llave de demostración. En tu
             aplicación usa la tuya, de al menos 32 bytes.
@@ -597,14 +597,13 @@ const summary = isFull
 
   .ring-table-box {
     display: none;
-    overflow-x: auto;
+    overflow: hidden;
     border: 1px solid var(--color-ink-800);
     border-radius: var(--radius-14);
   }
 
   .ring-table {
     width: 100%;
-    min-width: var(--width-ring-panel);
     border-collapse: collapse;
     font-size: var(--font-size-15);
   }
@@ -732,7 +731,8 @@ const summary = isFull
     font-size: var(--font-size-12-5);
     line-height: var(--line-height-175);
     color: var(--color-paper-200);
-    overflow-x: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
   }
 
   .ring-demo-key {
