@@ -15,7 +15,12 @@ const group = groupLabelOf(id);
     </p>
   )
 }
-<h1 id={PAGE_TITLE_ID} class="docs-title">{entry.data.title}</h1>
+<h1
+  id={PAGE_TITLE_ID}
+  class:list={['docs-title', { 'docs-title--code': isReferenceSlug(id) }]}
+>
+  {entry.data.title}
+</h1>
 {
   isReferenceSlug(id) && (
     <p class="docs-reference-note">
@@ -41,6 +46,13 @@ const group = groupLabelOf(id);
     color: var(--sl-color-white);
   }
 
+  .docs-title.docs-title--code {
+    font-family: var(--font-code);
+    font-weight: var(--font-weight-medium);
+    font-size: var(--font-size-32);
+    text-transform: none;
+  }
+
   .docs-reference-note {
     margin: var(--space-12) 0 0;
     font-size: var(--font-size-15);
@@ -50,6 +62,10 @@ const group = groupLabelOf(id);
   @media (min-width: 50rem) {
     .docs-title {
       font-size: var(--font-size-56);
+    }
+
+    .docs-title.docs-title--code {
+      font-size: var(--font-size-40);
     }
   }
 </style>
