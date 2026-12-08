@@ -1,4 +1,5 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { expect, type Page, test } from '@playwright/test';
 import { DOCS_GROUPS } from '../src/docs/sidebar.ts';
 import {
@@ -22,9 +23,16 @@ const CORE_VERSION = (
     ),
   ) as { readonly version: string }
 ).version;
-const DOCS_PATHS = DOCS_GROUPS.flatMap(({ pages }) =>
-  pages.map(({ slug }) => `/${slug}/`),
-);
+const BUILT_DOCS = fileURLToPath(new URL('../dist/docs/', import.meta.url));
+const DOCS_PATHS = readdirSync(BUILT_DOCS, {
+  recursive: true,
+  encoding: 'utf8',
+})
+  .filter((path) => path.endsWith('index.html'))
+  .map((path) => `/docs/${path.replace(/index\.html$/, '')}`)
+  .sort();
+const REFERENCE_INDEX = '/docs/referencia/enmascara/';
+const REFERENCE_NOTE = /sale de la documentación del código y está en inglés/;
 
 function isMobile(page: Page): boolean {
   return page.viewportSize()?.width === MOBILE_WIDTH;
@@ -316,5 +324,40 @@ test.describe('documentation page', () => {
         MINIMUM_TARGET_SIZE,
       );
     }
+  });
+});
+
+test.describe('API reference', () => {
+  test('is part of every documentation page checked above', () => {
+    expect(DOCS_PATHS).toContain(REFERENCE_INDEX);
+    expect(
+      DOCS_PATHS.filter((path) => path.startsWith('/docs/referencia/')).length,
+    ).toBeGreaterThan(DOCS_GROUPS.length);
+  });
+
+  test('says in Spanish that it comes from the code, in English', async ({
+    page,
+  }) => {
+    await visit(page, '/docs/referencia/enmascara/functions/createredactor/');
+
+    await expect(page.getByText(REFERENCE_NOTE)).toBeVisible();
+    await expect(page.locator('[data-docs-trail]')).toHaveText(
+      'Referencia de API / createRedactor',
+    );
+  });
+
+  test('is reached from the quick start options', async ({ page }) => {
+    await visit(page, QUICK_START);
+
+    await page
+      .getByRole('link', { name: 'referencia de RedactorOptions' })
+      .click();
+
+    await expect(page).toHaveURL(
+      /\/docs\/referencia\/enmascara\/interfaces\/redactoroptions\/$/,
+    );
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+      'RedactorOptions',
+    );
   });
 });

@@ -1,6 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import {
+  isReferenceSlug,
   REFERENCE_PACKAGES,
   referencePluginOptions,
   referenceTypeDocOptions,
@@ -92,4 +93,20 @@ describe('referenceProblems', () => {
     },
     VALIDATION_TIMEOUT,
   );
+});
+
+describe('isReferenceSlug', () => {
+  it('recognizes the generated pages and the index of each package', () => {
+    expect(isReferenceSlug('docs/referencia/enmascara')).toBe(true);
+    expect(
+      isReferenceSlug(
+        'docs/referencia/enmascara-pino/functions/createmaskedlogger',
+      ),
+    ).toBe(true);
+  });
+
+  it('leaves the written pages out', () => {
+    expect(isReferenceSlug('docs/inicio-rapido')).toBe(false);
+    expect(isReferenceSlug('docs/referencias')).toBe(false);
+  });
 });
