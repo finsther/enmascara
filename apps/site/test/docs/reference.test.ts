@@ -8,6 +8,7 @@ import {
 } from '../../src/docs/reference.ts';
 
 const VALIDATION_TIMEOUT = 30_000;
+const MARKDOWN_PLUGIN = 'typedoc-plugin-markdown';
 
 function fixture(name: string, file: string): string {
   return fileURLToPath(
@@ -16,8 +17,9 @@ function fixture(name: string, file: string): string {
 }
 
 async function validationErrors(name: string): Promise<number> {
-  const app = await Application.bootstrap({
+  const app = await Application.bootstrapWithPlugins({
     ...referenceTypeDocOptions(),
+    plugin: [MARKDOWN_PLUGIN],
     entryPoints: [fixture(name, 'index.ts')],
     tsconfig: fixture(name, 'tsconfig.json'),
     logLevel: 'None',
