@@ -22,6 +22,7 @@
     "tools/release/test",
     "apps/site/csp",
     "apps/site/src/ring/*.ts",
+    "apps/site/src/docs/*.ts",
     "apps/site/test"
   ]
 }

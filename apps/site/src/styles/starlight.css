@@ -1,3 +1,100 @@
+header.header {
+  background: var(--color-ink-950);
+  border-bottom-color: var(--color-ink-800);
+}
+
+button[data-open-modal] {
+  min-width: var(--space-44);
+  min-height: var(--space-44);
+  justify-content: center;
+  border: 1px solid var(--color-ink-700);
+  border-radius: var(--radius-10);
+  background: var(--color-ink-850);
+  color: var(--color-ink-250);
+}
+
 button[data-open-modal] kbd {
   display: none;
+}
+
+@media (min-width: 50rem) {
+  button[data-open-modal] {
+    width: 100%;
+    justify-content: flex-start;
+    padding: 0 var(--space-14);
+    font-size: var(--font-size-15);
+  }
+}
+
+.sl-markdown-content h2 {
+  font-size: var(--font-size-26);
+}
+
+.sl-markdown-content .steps {
+  counter-reset: docs-step;
+}
+
+.sl-markdown-content .steps h2::before {
+  counter-increment: docs-step;
+  content: counter(docs-step);
+  margin-inline-end: var(--space-12);
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-regular);
+  font-size: var(--font-size-28);
+  color: var(--sl-color-text-accent);
+}
+
+.sl-markdown-content table {
+  display: table;
+  width: 100%;
+  table-layout: fixed;
+}
+
+.sl-markdown-content :is(th, td),
+.sl-markdown-content :is(th, td) code {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+@media (min-width: 50rem) {
+  .sl-markdown-content table {
+    table-layout: auto;
+  }
+}
+
+.expressive-code .expected-output {
+  margin: 0;
+  padding: var(--space-12) var(--space-22);
+  border-top: 1px solid var(--color-ink-700);
+  background: var(--color-ink-900);
+  color: var(--color-gold-300);
+  font-family: var(--font-code);
+  font-size: var(--font-size-14);
+  overflow-wrap: anywhere;
+}
+
+.expressive-code .expected-output code {
+  padding: 0;
+  background: transparent;
+  color: var(--color-paper-200);
+  font-size: inherit;
+}
+
+.sl-markdown-content :is(a, button, summary, [tabindex="0"]):focus-visible,
+.docs-menu-link:focus-visible,
+.docs-pagination-link:focus-visible,
+header.header :is(a, button):focus-visible {
+  outline: 2px solid var(--color-gold-500);
+  outline-offset: 2px;
+}
+
+[role="tab"] {
+  min-height: var(--space-44);
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-code);
+}
+
+.content-panel + .content-panel {
+  border-top: 0;
 }

@@ -1,0 +1,60 @@
+---
+title: Instalación
+description: Instala Enmascara con npm, pnpm o yarn, y las integraciones para pino, Express y Sentry.
+---
+
+import { TabItem, Tabs } from '@astrojs/starlight/components';
+
+Enmascara necesita [versión mínima de Node.js] o superior. También funciona en el navegador.
+
+<Tabs>
+  <TabItem label="npm">
+    ```sh
+    npm install enmascara
+    ```
+  </TabItem>
+  <TabItem label="pnpm">
+    ```sh
+    pnpm add enmascara
+    ```
+  </TabItem>
+  <TabItem label="yarn">
+    ```sh
+    yarn add enmascara
+    ```
+  </TabItem>
+</Tabs>
+
+El paquete no instala ninguna dependencia adicional y no accede a la red.
+
+## ESM y CommonJS
+
+El paquete se publica en los dos formatos:
+
+```ts
+import { createRedactor } from 'enmascara';
+```
+
+```js
+const { createRedactor } = require('enmascara');
+```
+
+## Integraciones
+
+Cada integración se instala junto al núcleo y junto a la librería que ya usas:
+
+| Para | Instala | Guía |
+| --- | --- | --- |
+| pino 9 y 10 | `enmascara enmascara-pino pino` | [pino](/docs/integraciones/pino/) |
+| Express 4 y 5 | `enmascara enmascara-express` y `pino-http` o `morgan` | [Express](/docs/integraciones/express/) |
+| `@sentry/node` 10 y 11 | `enmascara enmascara-sentry @sentry/node` | [Sentry](/docs/integraciones/sentry/) |
+
+`enmascara` es una dependencia par de cada integración: tu aplicación elige su versión y comparte un solo redactor entre el logger, el middleware y Sentry.
+
+## Verificar el paquete
+
+Cada versión se publica desde GitHub Actions con provenance de npm:
+
+```sh
+npm audit signatures
+```

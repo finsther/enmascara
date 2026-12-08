@@ -1,0 +1,93 @@
+---
+import { DOCS_GROUPS } from '../../docs/sidebar.ts';
+
+const currentSlug = Astro.locals.starlightRoute.id;
+---
+
+<div class="docs-menu">
+  {
+    DOCS_GROUPS.map((group) => (
+      <div class="docs-menu-group">
+        <p class="docs-menu-label" data-docs-group-label>
+          {group.label}
+        </p>
+        <ul class="docs-menu-pages">
+          {group.pages.map((page) => (
+            <li>
+              <a
+                class="docs-menu-link"
+                href={`/${page.slug}/`}
+                aria-current={page.slug === currentSlug ? 'page' : undefined}
+              >
+                {page.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+        {group.upcoming !== undefined && (
+          <p class="docs-menu-upcoming">{group.upcoming}</p>
+        )}
+      </div>
+    ))
+  }
+</div>
+
+<style>
+  .docs-menu {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-26);
+    padding-block: var(--space-12);
+    font-size: var(--font-size-15);
+  }
+
+  .docs-menu-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .docs-menu-label {
+    margin: 0 0 var(--space-6);
+    font-family: var(--font-code);
+    font-size: var(--font-size-12);
+    letter-spacing: var(--letter-spacing-wide);
+    text-transform: uppercase;
+    color: var(--sl-color-gray-3);
+  }
+
+  .docs-menu-pages {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .docs-menu-link {
+    min-height: var(--space-44);
+    display: flex;
+    align-items: center;
+    padding: 0 var(--space-12);
+    border-radius: var(--radius-8);
+    color: var(--sl-color-white);
+    text-decoration: none;
+  }
+
+  .docs-menu-link:hover {
+    background: var(--sl-color-gray-6);
+  }
+
+  .docs-menu-link[aria-current='page'] {
+    background: var(--sl-color-accent-low);
+    color: var(--sl-color-text-accent);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .docs-menu-upcoming {
+    margin: 0;
+    padding: var(--space-8) var(--space-12);
+    color: var(--sl-color-gray-3);
+  }
+</style>

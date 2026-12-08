@@ -1,0 +1,44 @@
+---
+title: Introducción
+description: Enmascara detecta CLABE, CURP, RFC y tarjetas en logs, errores y objetos, y los oculta antes de que salgan de tu aplicación.
+---
+
+Enmascara encuentra y enmascara identificadores mexicanos en logs, errores y objetos antes de que salgan de tu aplicación. Solo enmascara lo que pasa la validación de su dígito verificador, así que un número de pedido o un timestamp no se confunden con una CLABE.
+
+- **Cero dependencias de runtime** y sin acceso a la red.
+- **Node.js y navegador**, con ESM y CommonJS.
+- **Falla cerrada:** si algo sale mal al validar, enmascara.
+
+## Qué detecta
+
+| Tipo | Qué es | Cómo se valida |
+| --- | --- | --- |
+| [CLABE](/docs/identificadores/clabe/) | Cuenta interbancaria de 18 dígitos | Código de banco del catálogo de Banxico y dígito verificador |
+| [CURP](/docs/identificadores/curp/) | Clave Única de Registro de Población | Estructura, fecha, entidad de nacimiento y dígito verificador |
+| [RFC](/docs/identificadores/rfc/) | Registro Federal de Contribuyentes, de personas físicas y morales | Estructura, fecha y dígito verificador del SAT |
+| [Tarjetas](/docs/identificadores/tarjetas/) | Visa, Mastercard, American Express, Discover, JCB y UnionPay | Prefijo y longitud de la red, y algoritmo de Luhn |
+
+NSS, INE y teléfonos llegarán en versiones siguientes.
+
+## Rudos y técnicos
+
+En la lucha libre, los técnicos siguen las reglas y los rudos hacen trampa. Enmascara solo enmascara a los técnicos: valores que cumplen la estructura **y** el dígito verificador. Un número que se parece pero no valida se queda como está.
+
+```ts
+import { createRedactor } from 'enmascara';
+
+const redact = createRedactor();
+
+redact.text('SPEI a 002180032240946700'); // → 'SPEI a [CLABE]'
+redact.text('pedido 002180032240946701'); // → 'pedido 002180032240946701'
+```
+
+Los rudos que intentan esconderse tampoco pasan: Enmascara normaliza el texto con NFKC, ignora mayúsculas y quita caracteres invisibles antes de detectar.
+
+## Por dónde seguir
+
+- [Instalación](/docs/instalacion/) y [Inicio rápido](/docs/inicio-rapido/) para tenerlo funcionando en minutos.
+- [Estrategias](/docs/estrategias/mascara-completa/) para elegir cómo se ve lo enmascarado.
+- [pino](/docs/integraciones/pino/), [Express](/docs/integraciones/express/) y [Sentry](/docs/integraciones/sentry/) para tus logs y errores.
+- [Modelo de amenazas](/docs/seguridad/modelo-de-amenazas/) para saber de qué te protege y cómo se prueba.
+- [El ring](/ring) para probarlo en tu navegador sin instalar nada.
